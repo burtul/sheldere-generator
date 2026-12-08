@@ -14,12 +14,14 @@ import BurgerMenu from "@/components/burger-menu"
 import type { ScheduleData, MonthlySettings, Shift, GlobalSettings } from "@/lib/types"
 import { generateSchedule, getWorkDaysInMonth, generate5DaySchedule, generate5DaySchedule15 } from "@/lib/schedule-utils"
 import { loadScheduleData, saveScheduleData, loadTeamShifts } from "@/lib/storage"
+import { loadEntries, sortEntries, computeNotificationDate } from "@/lib/verification-utils"
 import { defaultColors, colorPresets } from "@/lib/color-presets"
 import { Settings2, Calendar, Edit2, Plus } from "lucide-react"
 import { Menu as MenuIcon, Telegram } from "@mui/icons-material"
 import { toast } from "sonner"
 import { calculateVacationDaysWithHolidays } from "@/lib/vacation-utils"
 import { checkNotifications, scheduleNotification, scheduleAllNotificationsFromSchedule, cancelNotification } from "@/lib/notification-utils"
+import { isValidDate } from "@/lib/utils"
 import { useLiveShiftIndicator } from "@/hooks/use-live-shift-indicator"
 import { findActiveShift } from "@/lib/shift-timing"
 
@@ -172,11 +174,27 @@ export default function Dashboard() {
   } = useLiveShiftIndicator(currentShift, isTimerEnabled, activeShift)
 
 // Эффект для планирования всех уведомлений из расписания
+    useEffect(() => {
+      if (scheduleData) {
+        scheduleAllNotificationsFromSchedule(scheduleData.shifts)
+      }
+    }, [scheduleData])
+
+   // Синхронизация уведомлений графиков поверки/проверки при старте приложения.
+   // Перепланирует системные напоминания для всех записей со сроком в будущем.
    useEffect(() => {
-     if (scheduleData) {
-       scheduleAllNotificationsFromSchedule(scheduleData.shifts)
+     const syncVerificationNotifications = async () => {
+       const entries = sortEntries(loadEntries())
+       const now = new Date()
+       for (const entry of entries) {
+         if (!isValidDate(entry.date)) continue
+         const at = computeNotificationDate(entry.date, entry.notifyDaysBefore ?? 0)
+         if (at <= now) continue
+         await scheduleNotification("Поверка/проверка", `Напоминание: ${entry.name}`, entry.id, at)
+       }
      }
-   }, [scheduleData])
+     syncVerificationNotifications()
+   }, [])
 
    // В браузере (например, на Vercel) нет Capacitor-планировщика.
    // Пока вкладка открыта, проверяем наступившие напоминания и показываем toast;

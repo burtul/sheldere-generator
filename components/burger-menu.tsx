@@ -4,9 +4,10 @@ import { useState, useEffect, useRef } from "react"
 import type { ScheduleData, GlobalSettings } from "@/lib/types"
 import { isValidDate, isDateStringValid } from "@/lib/utils"
 import { Button, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Typography, Box, Divider, TextField, Switch, Checkbox as MuiCheckbox, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Radio, RadioGroup, FormControlLabel, FormControl, FormLabel } from "@mui/material"
-import { Palette as PaletteIcon, Calculate as CalculatorIcon, Close as CloseIcon, Note as NoteIcon, Logout as LogoutIcon, Visibility as VisibilityIcon, DarkMode as DarkModeIcon, LightMode as LightModeIcon, Delete as DeleteIcon, Info as InfoIcon, BarChart as BarChartIcon, List as ListIcon, Menu as MenuIcon, ArrowBack as ArrowBackIcon, Work as WorkIcon, Schedule as ScheduleIcon, BeachAccess as BeachAccessIcon, PictureInPictureAlt as LiveIslandIcon, OpenWith as IslandMoveIcon, ArrowUpward as ArrowUpIcon, ArrowDownward as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon, CenterFocusStrong as CenterFocusIcon, AutoAwesome as HyperIslandIcon } from "@mui/icons-material"
+import { Palette as PaletteIcon, Calculate as CalculatorIcon, Close as CloseIcon, Note as NoteIcon, Logout as LogoutIcon, Visibility as VisibilityIcon, DarkMode as DarkModeIcon, LightMode as LightModeIcon, Delete as DeleteIcon, Info as InfoIcon, BarChart as BarChartIcon, List as ListIcon, Menu as MenuIcon, ArrowBack as ArrowBackIcon, Work as WorkIcon, Schedule as ScheduleIcon, BeachAccess as BeachAccessIcon, PictureInPictureAlt as LiveIslandIcon, OpenWith as IslandMoveIcon, ArrowUpward as ArrowUpIcon, ArrowDownward as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon, CenterFocusStrong as CenterFocusIcon, AutoAwesome as HyperIslandIcon, Verified as VerifiedIcon } from "@mui/icons-material"
 import { ThemeProvider, createTheme } from "@mui/material/styles"
 import VacationDialog from "./vacation-dialog"
+import VerificationDialog from "./verification-dialog"
 import { calculateVacationDaysWithHolidays } from "@/lib/vacation-utils"
 
 const drawerTransitionDuration = {
@@ -132,6 +133,7 @@ export default function BurgerMenu({
   const [openClearDialog, setOpenClearDialog] = useState(false)
   const [localScheduleType, setLocalScheduleType] = useState(currentScheduleType)
   const [openVacationDialog, setOpenVacationDialog] = useState(false)
+  const [openVerificationDialog, setOpenVerificationDialog] = useState(false)
   const [openIslandPositionDialog, setOpenIslandPositionDialog] = useState(false)
   const [localTimerEnabled, setLocalTimerEnabled] = useState(isTimerEnabled)
   const [localIslandEnabled, setLocalIslandEnabled] = useState(isLiveIslandEnabled)
@@ -534,6 +536,16 @@ export default function BurgerMenu({
                       <BeachAccessIcon color="primary" />
                     </ListItemIcon>
                     <ListItemText primary="Отпуск" secondary="Добавить отпуск" />
+                  </ListItemButton>
+                </ListItem>
+
+                {/* Verification Section */}
+                <ListItem disablePadding>
+                  <ListItemButton onClick={() => setOpenVerificationDialog(true)}>
+                    <ListItemIcon>
+                      <VerifiedIcon color="primary" />
+                    </ListItemIcon>
+                    <ListItemText primary="Графики поверки/проверки" secondary="Записи и уведомления" />
                   </ListItemButton>
                 </ListItem>
 
@@ -1175,6 +1187,11 @@ export default function BurgerMenu({
           onShowWorkShiftsDuringVacationChange={onShowWorkShiftsDuringVacationChange}
         />
 
+          {/* Verification Dialog */}
+          <VerificationDialog
+            open={openVerificationDialog}
+            onClose={() => setOpenVerificationDialog(false)}
+          />
 
     </ThemeProvider>
   )
