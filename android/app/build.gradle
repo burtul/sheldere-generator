@@ -57,4 +57,5 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
-// Временная задача для диагностики
+// Р’СЂРµРјРµРЅРЅР°СЏ Р·Р°РґР°С‡Р° РґР»СЏ РґРёР°РіРЅРѕСЃС‚РёРєРё
+
